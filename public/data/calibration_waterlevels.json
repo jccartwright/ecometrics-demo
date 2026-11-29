@@ -1,0 +1,53 @@
+[
+  {
+    "label": "2026-11-27 00:00",
+    "measured": [
+      {
+        "x": 0.0,
+        "z": 3
+      },
+      {
+        "x": 1.0,
+        "z": 3.0
+      },
+      {
+        "x": 2.0,
+        "z": 3
+      },
+      {
+        "x": 3.0,
+        "z": 3.0
+      },
+      {
+        "x": 4.0,
+        "z": 3
+      },
+      {
+        "x": 5.0,
+        "z": 3.0
+      },
+      {
+        "x": 6.0,
+        "z": 3
+      },
+      {
+        "x": 7.0,
+        "z": 3.0
+      },
+      {
+        "x": 8.0,
+        "z": 3
+      },
+      {
+        "x": 9.0,
+        "z": 3
+      }
+    ],
+    "interpolated": [],
+    "surface_water_area": 1,
+    "saturated_area": -1,
+    "unsaturated_area": 10,
+    "surface_water_percentage": 5.56,
+    "saturated_area_percentage": -5.56
+  }
+]

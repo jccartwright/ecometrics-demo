@@ -37,6 +37,9 @@ interface WaterLevel {
   interpolated: WaterLevelEntry[]
   surface_water_area?: number
   unsaturated_area?: number
+  saturated_area?: number
+  surface_water_percentage?: number
+  saturated_area_percentage?: number
 }
 
 
@@ -123,7 +126,7 @@ function App() {
     
     // get data for this timestep
     const waterlevelData = waterlevelsData[waterlevelIndex]
-    console.log({waterlevelData})
+    // console.log({waterlevelData})
     
     const plotCaption = 
       `${wellsData.length} wells, ${elevationsData.length} survey stations, and ${waterlevelsData.length.toLocaleString()} total water level measurements.
@@ -159,6 +162,8 @@ function App() {
         })
       ]
     })
+    const leftAoi = waterlevelData?.measured[0].x
+    const rightAoi = waterlevelData?.measured[waterlevelData?.measured.length - 1].x
 
     // console.log('starting Plot generation with waterlevel index', waterlevelIndex, waterlevelData)
     const plot = Plot.plot({
@@ -182,7 +187,7 @@ function App() {
             stroke: "black", 
             tip: false
           }),
-        Plot.line(waterlevelData?.interpolated, {x: "x", y: "z", stroke: "red", strokeDasharray: "4 4"}),
+        // Plot.line(waterlevelData?.interpolated, {x: "x", y: "z", stroke: "red", strokeDasharray: "4 4"}),
         Plot.line(waterlevelData?.measured, {x: "x", y: "z", stroke: "mediumblue", strokeWidth: 5}),
         Plot.dot(waterlevelData?.measured, { 
           x: "x", 
@@ -204,6 +209,10 @@ function App() {
           fill: "blue",
           // tip: true,
           // title: (d:Well) => `Well ${d.id}\nSensor: ${d.sensor} m\nMin: ${d.min_z} m\nMax: ${d.max_z} m`
+        }),
+                Plot.ruleX([leftAoi, rightAoi], {
+          stroke: "red",
+          strokeDasharray: "4 4"
         })
       ]
     })
@@ -234,17 +243,20 @@ function App() {
       )
     }
     
-    const surfaceWaterArea = waterlevelData.surface_water_area
-    const unsaturatedArea = waterlevelData.unsaturated_area
-    const totalArea = surfaceWaterArea + unsaturatedArea
+    // const surfaceWaterArea = waterlevelData.surface_water_area
+    // const unsaturatedArea = waterlevelData.unsaturated_area
+    // const totalArea = surfaceWaterArea + unsaturatedArea
 
-    const  surfacePct = surfaceWaterArea === 0? 0 : (surfaceWaterArea / totalArea * 100)?.toFixed(2)
-    const unsaturatedPct = unsaturatedArea === 0? 0 : (unsaturatedArea / totalArea * 100)?.toFixed(2)    
+    // const  surfacePct = surfaceWaterArea === 0? 0 : (surfaceWaterArea / totalArea * 100)?.toFixed(2)
+    // const unsaturatedPct = unsaturatedArea === 0? 0 : (unsaturatedArea / totalArea * 100)?.toFixed(2)    
     
     return (
       <>
-        <p>surface water area: {surfaceWaterArea} ft² ({surfacePct}%)</p>
-        <p>unsaturated area: {unsaturatedArea} ft² ({unsaturatedPct}%)</p>
+        <p>surface water area: {waterlevelData.surface_water_area} ft²</p>
+        <p>unsaturated area: {waterlevelData.unsaturated_area} ft²</p>
+        <p>saturated area: {waterlevelData.saturated_area} ft²</p>
+        <p>surface water percentage: {waterlevelData.surface_water_percentage}%</p>
+        <p>saturated area percentage: {waterlevelData.saturated_area_percentage}%</p>
       </>
     )
   }
