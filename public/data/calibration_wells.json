@@ -1,0 +1,42 @@
+[
+  {
+    "x": 0,
+    "surface": 7,
+    "sensor": 3,
+    "id": "w1.1",
+    "min_z": 5,
+    "max_z": 5
+  },
+  {
+    "x": 3,
+    "surface": 6,
+    "sensor": 3,
+    "id": "w1.2",
+    "min_z": 5,
+    "max_z": 5
+  },
+  {
+    "x": 5,
+    "surface": 6,
+    "sensor": 3,
+    "id": "w1.3",
+    "min_z": 5,
+    "max_z": 5
+  },
+  {
+    "x": 7,
+    "surface": 4,
+    "sensor": 3,
+    "id": "w1.4",
+    "min_z": 5,
+    "max_z": 5
+  },
+  {
+    "x": 9,
+    "surface": 2,
+    "sensor": 3,
+    "id": "w1.5",
+    "min_z": 5,
+    "max_z": 5
+  }
+]
