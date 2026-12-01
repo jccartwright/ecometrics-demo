@@ -42,6 +42,13 @@ interface WaterLevel {
   saturated_area_percentage?: number
 }
 
+interface ProfileData {
+  waterlevels: WaterLevel[]
+  wells: Well[]
+  elevations: Elevation[]
+  aoi_left?: number
+  aoi_right?: number
+}
 
 function App() {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -57,9 +64,10 @@ function App() {
   }
 
   // expects file in public folder
-  const { data:wellsData, loading:wellsLoading, error:wellsError } = useLoadJSON<Well[]>(`./data/${filePrefix}_wells.json`)
-  const { data:elevationsData, loading:elevationsLoading, error:elevationsError } = useLoadJSON<Elevation[]>(`./data/${filePrefix}_elevations.json`)
-  const { data:waterlevelsData, loading:waterlevelsLoading, error:waterlevelsError } = useLoadJSON<WaterLevel[]>(`./data/${filePrefix}_waterlevels.json`)
+  const { data:profileData, loading:profileLoading, error:profileError } = useLoadJSON<ProfileData>(`./data/${filePrefix}.json`)
+  // const { data:wellsData, loading:wellsLoading, error:wellsError } = useLoadJSON<Well[]>(`./data/${filePrefix}_wells.json`)
+  // const { data:elevationsData, loading:elevationsLoading, error:elevationsError } = useLoadJSON<Elevation[]>(`./data/${filePrefix}_elevations.json`)
+  // const { data:waterlevelsData, loading:waterlevelsLoading, error:waterlevelsError } = useLoadJSON<WaterLevel[]>(`./data/${filePrefix}_waterlevels.json`)
 
   useEffect(() => {
     if (!running) return
@@ -78,20 +86,12 @@ function App() {
   }, [running]);
 
   useEffect(() => {
-    if (!waterlevelsData) {
-      console.log('waterlevels data not yet loaded')
+    if (!profileData) {
+      console.log('profile data not yet loaded')
       return
     }
-    maxIndexRef.current = waterlevelsData.length - 1
+    maxIndexRef.current = profileData.waterlevels.length - 1
 
-    if (!wellsData) {
-      // console.log('wells data not yet loaded')
-      return
-    }
-    if (!elevationsData) {
-      // console.log('elevations data not yet loaded')
-      return
-    }
 
     function getDotColor(entry: WaterLevelEntry): string {
       if (entry.bs) {
@@ -102,14 +102,14 @@ function App() {
 
     function formatPopup(entry: WaterLevelEntry): string {
       // should not happen since we check for wellsData before, but typescript doesn't know that
-      if (!wellsData) {
+      if (!profileData) {
         // return `water level: ${entry.z} m`
-        console.log('Error: wellsData not loaded when formatting popup')
+        console.log('Error: Data not loaded when formatting popup')
         return ""
       }
 
       // get the well associated with this water level entry
-      const well = wellsData.find(well => well.x === entry.x)
+      const well = profileData.wells.find(well => well.x === entry.x)
       // possible to have a water level measurement that is not associated with a well
       if (!well) {
         return `water level: ${entry.z} ft`
@@ -125,12 +125,12 @@ function App() {
     }
     
     // get data for this timestep
-    const waterlevelData = waterlevelsData[waterlevelIndex]
+    const waterlevelData = profileData.waterlevels[waterlevelIndex]
     // console.log({waterlevelData})
     
     const plotCaption = 
-      `${wellsData.length} wells, ${elevationsData.length} survey stations, and ${waterlevelsData.length.toLocaleString()} total water level measurements.
-      Data from ${waterlevelsData[0]?.label.split(' ')[0]} to ${waterlevelsData[waterlevelsData.length -1]?.label.split(' ')[0]}.` 
+      `${profileData.wells.length} wells, ${profileData.elevations.length} survey stations, and ${profileData.waterlevels.length.toLocaleString()} total water level measurements.
+      Data from ${profileData.waterlevels[0]?.label.split(' ')[0]} to ${profileData.waterlevels[profileData.waterlevels.length -1]?.label.split(' ')[0]}.` 
 
     // data for the beaver dam intensity plot bar chart
     const plot1Data = [
@@ -162,8 +162,9 @@ function App() {
         })
       ]
     })
-    const leftAoi = waterlevelData?.measured[0].x
-    const rightAoi = waterlevelData?.measured[waterlevelData?.measured.length - 1].x
+    // use explicity values in profileData instead
+    // const leftAoi = waterlevelData?.measured[0].x
+    // const rightAoi = waterlevelData?.measured[waterlevelData?.measured.length - 1].x
 
     // console.log('starting Plot generation with waterlevel index', waterlevelIndex, waterlevelData)
     const plot = Plot.plot({
@@ -180,7 +181,7 @@ function App() {
         Plot.axisY({label: "Elevation (ft)"}),
         Plot.axisX({label: "Distance along profile (ft)", labelOffset: 40}),
         Plot.line(
-          elevationsData, {
+          profileData.elevations, {
             x: "x", 
             y: "z",
             title: (d) => `elev: ${d.z} ft`, 
@@ -198,7 +199,7 @@ function App() {
           stroke: "blue",
           tip: true
         }),
-        Plot.rect(wellsData, {
+        Plot.rect(profileData.wells, {
           x1: ((d:Well) => d.x - 0.5),
           x2: (d:Well) => d.x + 0.5,
           // y1: (d:Well) => d.min_z,
@@ -210,9 +211,11 @@ function App() {
           // tip: true,
           // title: (d:Well) => `Well ${d.id}\nSensor: ${d.sensor} m\nMin: ${d.min_z} m\nMax: ${d.max_z} m`
         }),
-                Plot.ruleX([leftAoi, rightAoi], {
+        Plot.ruleX([profileData.aoi_left, profileData.aoi_right], {
           stroke: "red",
-          strokeDasharray: "4 4"
+          strokeDasharray: "4 4",
+          // tip: true,
+          // title: () => 'Area of Interest (AOI) boundary'
         })
       ]
     })
@@ -223,17 +226,17 @@ function App() {
       plot.remove()
       plot1.remove()
     }
-  }, [wellsData, elevationsData, waterlevelsData, waterlevelIndex, filePrefix])
+  }, [profileData, waterlevelIndex, filePrefix])
 
-  if (wellsLoading || elevationsLoading || waterlevelsLoading) return <div>Loading data...</div>
-  if (wellsError || elevationsError || waterlevelsError) return <div>Error loading data</div>
-  if (!(wellsData && elevationsData && waterlevelsData )) return <div>no data</div> // no data in files - should not happen
+  if (profileLoading) return <div>Loading data...</div>
+  if (profileError) return <div>Error loading data</div>
+  if (!(profileData )) return <div>no data</div> // no data in files - should not happen
   
   function formatAreaStats() {
-    if (!(waterlevelsData && waterlevelsData[waterlevelIndex])) {
+    if (!(profileData?.waterlevels && profileData.waterlevels[waterlevelIndex])) {
       return <p>water level data not available</p>
     }
-    const waterlevelData = waterlevelsData[waterlevelIndex]
+    const waterlevelData = profileData.waterlevels[waterlevelIndex]
     if (waterlevelData.surface_water_area === undefined || waterlevelData.unsaturated_area === undefined) {
       return (
         <>
@@ -269,7 +272,7 @@ function App() {
         <div style={{position: "absolute", top: "5px", left: "5px", fontWeight: "bold", fontSize: "16px", border: "1px solid #ccc", padding: "10px"}}>
           {formatAreaStats()}
         </div>
-        <p style={{marginBottom:"5px", fontWeight: "bold"}}>Datetime: {waterlevelsData[waterlevelIndex]?.label}</p>
+        <p style={{marginBottom:"5px", fontWeight: "bold"}}>Datetime: {profileData?.waterlevels[waterlevelIndex]?.label}</p>
         <button style={{backgroundColor: "darkgray"}} onClick={() => setRunning(r => !r)}>
           {running ? "Stop Animation" : "Start Animation"}
         </button>
@@ -285,9 +288,9 @@ function App() {
         </select>
         <div style={{marginTop: "20px"}}>
           <div>
-            <label htmlFor={"time-range"}>Select a time step (0 to {waterlevelsData.length - 1}):</label>
+            <label htmlFor={"time-range"}>Select a time step (0 to {profileData?.waterlevels.length - 1}):</label>
           </div>
-          <input style={{width: "500px"}} onChange={timestepChangeHandler} type="range" id="time-range" name="time-range" min="0" max={waterlevelsData.length-1} value={waterlevelIndex}/>
+          <input style={{width: "500px"}} onChange={timestepChangeHandler} type="range" id="time-range" name="time-range" min="0" max={profileData.waterlevels.length-1} value={waterlevelIndex}/>
         </div>
       </div>
       <div id="footer" style={{backgroundColor:"white", alignContent: "center", padding: "10px", margin: "20px", fontSize: "12px"}}>
