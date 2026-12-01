@@ -253,7 +253,7 @@ function App() {
     return (
       <>
         <p>surface water area: {waterlevelData.surface_water_area} ft²</p>
-        <p>unsaturated area: {waterlevelData.unsaturated_area} ft²</p>
+        {/* <p>unsaturated area: {waterlevelData.unsaturated_area} ft²</p> */}
         <p>saturated area: {waterlevelData.saturated_area} ft²</p>
         <p>surface water percentage: {waterlevelData.surface_water_percentage}%</p>
         <p>saturated area percentage: {waterlevelData.saturated_area_percentage}%</p>
