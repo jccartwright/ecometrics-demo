@@ -48,6 +48,8 @@ interface ProfileData {
   elevations: Elevation[]
   aoi_left?: number
   aoi_right?: number
+  ggl?: number
+  aoi_bottom?: number
 }
 
 function App() {
@@ -216,6 +218,12 @@ function App() {
           strokeDasharray: "4 4",
           // tip: true,
           // title: () => 'Area of Interest (AOI) boundary'
+        }),
+        Plot.ruleY([profileData.ggl, profileData.aoi_bottom], {
+          stroke: "green",
+          strokeDasharray: "4 4",
+          // tip: true,
+          // title: () => 'Groundwater Level (GGL) boundary'
         })
       ]
     })
