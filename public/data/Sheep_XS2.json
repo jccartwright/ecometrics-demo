@@ -1,6 +1,8 @@
 {
   "aoi_left": 31.3,
   "aoi_right": 371.3,
+  "ggl": 10821,
+  "aoi_bottom": 10817.7,
   "waterlevels": [
     {
       "label": "2021-09-03 00:00",

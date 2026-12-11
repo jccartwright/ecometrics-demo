@@ -1,6 +1,8 @@
 {
   "aoi_left": 46.9,
   "aoi_right": 191.5,
+  "ggl": 8406.9,
+  "aoi_bottom": 8403.6,
   "waterlevels": [
     {
       "label": "2023-08-25 15:00",
