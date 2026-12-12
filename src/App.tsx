@@ -214,7 +214,7 @@ function App() {
           // title: (d:Well) => `Well ${d.id}\nSensor: ${d.sensor} m\nMin: ${d.min_z} m\nMax: ${d.max_z} m`
         }),
         Plot.ruleX([profileData.aoi_left, profileData.aoi_right], {
-          stroke: "red",
+          stroke: "green",
           strokeDasharray: "4 4",
           // tip: true,
           // title: () => 'Area of Interest (AOI) boundary'
@@ -223,7 +223,7 @@ function App() {
           stroke: "green",
           strokeDasharray: "4 4",
           // tip: true,
-          // title: () => 'Groundwater Level (GGL) boundary'
+          // title: () => 'Area of Interest (AOI) boundary'
         })
       ]
     })
